@@ -27,7 +27,7 @@ export default function Navbar() {
     <header className="glass-nav sticky top-0 z-40">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-cyan-500 text-white shadow-glow">
             <Layers className="h-5 w-5" />
           </div>
@@ -37,16 +37,21 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navLinkClass} end={item.to === '/'}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={(args) => `${navLinkClass(args)} whitespace-nowrap`}
+              end={item.to === '/'}
+            >
               {item.label}
             </NavLink>
           ))}
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
           <ThemeToggle />
           {isAuthenticated ? (
             <>
@@ -82,7 +87,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -97,7 +102,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-white/10 dark:bg-surface-dark md:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-white/10 dark:bg-surface-dark lg:hidden">
           <nav className="flex flex-col gap-3">
             {NAV_LINKS.map((item) => (
               <NavLink

@@ -192,9 +192,13 @@ export default function AdminWorksPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => openCreate('available')} className="btn-primary text-xs">
-            <Plus className="h-4 w-4" />
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => openCreate('available')}
+            className="btn-primary whitespace-nowrap text-xs"
+          >
+            <Plus className="h-4 w-4 shrink-0" />
             Add Work Item
           </button>
         </div>

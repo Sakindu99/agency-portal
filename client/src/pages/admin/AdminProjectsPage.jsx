@@ -96,9 +96,9 @@ export default function AdminProjectsPage() {
       </div>
 
       {/* Filters */}
-      <div className="card-surface grid gap-3 p-4 sm:grid-cols-4">
-        <div className="relative sm:col-span-2">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="card-surface grid items-center gap-3 p-4 sm:grid-cols-4">
+        <div className="relative flex items-center sm:col-span-2">
+          <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
             value={search}
