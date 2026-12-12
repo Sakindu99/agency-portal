@@ -9,6 +9,7 @@ import publicRoutes from './routes/publicRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import portalRoutes from './routes/portalRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 
 const app = express();
 
@@ -84,6 +85,20 @@ app.use('/api/admin', adminRoutes);
 
 // Client Portal routes (strictly isolated per logged-in client)
 app.use('/api/portal', portalRoutes);
+
+// Website-Planning AI Chatbot (public visitors & logged-in clients, rate-limited)
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'You are sending messages too quickly. Please wait a minute and try again.',
+  },
+});
+
+app.use('/api/chat', chatLimiter, chatRoutes);
 
 // 404 & global error handlers
 app.use(notFoundHandler);

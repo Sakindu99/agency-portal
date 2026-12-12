@@ -10,9 +10,11 @@
     "check-db": "node src/scripts/checkDb.js",
     "seed:portfolio": "node src/scripts/seedPortfolio.js",
     "seed:admins": "node src/scripts/seedAdmins.js",
-    "verify:security": "node src/scripts/verifySecurity.js"
+    "verify:security": "node src/scripts/verifySecurity.js",
+    "verify:chatbot": "node src/scripts/verifyChatbot.js"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

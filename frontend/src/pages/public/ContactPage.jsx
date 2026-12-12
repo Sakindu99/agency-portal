@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, Clock, Lock, Mail, MapPin, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { CheckCircle2, Clock, Lock, Mail, MapPin, Send, Sparkles } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import api from '../../services/api';
 
@@ -31,10 +31,29 @@ const INITIAL_FORM = {
 };
 
 export default function ContactPage() {
+  const location = useLocation();
   const [form, setForm] = useState(INITIAL_FORM);
+  const [prefilledFromChat, setPrefilledFromChat] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedData, setSubmittedData] = useState(null);
+
+  useEffect(() => {
+    const prefill = location.state?.prefill;
+    if (prefill) {
+      setForm((prev) => ({
+        ...prev,
+        name: prefill.name || prev.name,
+        email: prefill.email || prev.email,
+        projectType: PROJECT_TYPES.includes(prefill.projectType)
+          ? prefill.projectType
+          : prev.projectType,
+        message: prefill.message || prev.message,
+      }));
+      setPrefilledFromChat(Boolean(prefill.fromChat));
+      setSubmittedData(null);
+    }
+  }, [location.state]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -174,6 +193,14 @@ export default function ContactPage() {
                     Fields marked with * are required.
                   </p>
                 </div>
+
+                {prefilledFromChat && (
+                  <div className="flex items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-500/10 px-4 py-3 text-xs font-medium text-brand-700 dark:text-brand-300">
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    Pre-filled from your Website AI chat! Feel free to review or edit before
+                    submitting.
+                  </div>
+                )}
 
                 {error && (
                   <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-600 dark:text-rose-400">

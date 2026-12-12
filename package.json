@@ -11,6 +11,7 @@
     "check-db": "npm --prefix backend run check-db",
     "seed:admins": "npm --prefix backend run seed:admins",
     "seed:portfolio": "npm --prefix backend run seed:portfolio",
-    "verify:security": "npm --prefix backend run verify:security"
+    "verify:security": "npm --prefix backend run verify:security",
+    "verify:chatbot": "npm --prefix backend run verify:chatbot"
   }
 }
