@@ -1,11 +1,20 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { ArrowUpRight, Layers, Lock, Menu, X } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Layers, LayoutDashboard, Lock, LogOut, Menu, Shield, X } from 'lucide-react';
 import { BRAND, NAV_LINKS } from '../../config/brand';
+import { useAuth } from '../../context/AuthContext';
 import ThemeToggle from '../common/ThemeToggle';
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    setMobileOpen(false);
+    navigate('/');
+  };
 
   const navLinkClass = ({ isActive }) =>
     `text-sm font-medium transition-colors ${
@@ -37,16 +46,39 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
           <ThemeToggle />
-          <Link to="/login" className="btn-secondary">
-            <Lock className="h-4 w-4" />
-            Client Login
-          </Link>
-          <Link to="/contact" className="btn-primary">
-            Start a Project
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                to={isAdmin ? '/admin' : '/portal'}
+                className="btn-primary px-4 py-2 text-xs sm:text-sm"
+              >
+                {isAdmin ? <Shield className="h-4 w-4" /> : <LayoutDashboard className="h-4 w-4" />}
+                {isAdmin ? 'Admin Dashboard' : 'My Portal'}
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title={`Signed in as ${user?.email}`}
+                className="btn-secondary px-3.5 py-2 text-xs sm:text-sm"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn-secondary">
+                <Lock className="h-4 w-4" />
+                Client Login
+              </Link>
+              <Link to="/contact" className="btn-primary">
+                Start a Project
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Controls */}
@@ -79,15 +111,38 @@ export default function Navbar() {
               </NavLink>
             ))}
           </nav>
+
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-4 dark:border-white/10">
-            <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-secondary w-full">
-              <Lock className="h-4 w-4" />
-              Client Login
-            </Link>
-            <Link to="/contact" onClick={() => setMobileOpen(false)} className="btn-primary w-full">
-              Start a Project
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Signed in as <span className="font-semibold text-slate-900 dark:text-white">{user?.fullName}</span> ({user?.role})
+                </p>
+                <Link
+                  to={isAdmin ? '/admin' : '/portal'}
+                  onClick={() => setMobileOpen(false)}
+                  className="btn-primary w-full"
+                >
+                  {isAdmin ? <Shield className="h-4 w-4" /> : <LayoutDashboard className="h-4 w-4" />}
+                  {isAdmin ? 'Admin Dashboard' : 'My Portal'}
+                </Link>
+                <button type="button" onClick={handleLogout} className="btn-secondary w-full">
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-secondary w-full">
+                  <Lock className="h-4 w-4" />
+                  Client Login
+                </Link>
+                <Link to="/contact" onClick={() => setMobileOpen(false)} className="btn-primary w-full">
+                  Start a Project
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

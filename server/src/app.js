@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { getDbStatus } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import publicRoutes from './routes/publicRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
@@ -57,6 +58,21 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Stricter rate limit for auth endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 50,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts. Please try again later.',
+  },
+});
+
+// Authentication routes
+app.use('/api/auth', authLimiter, authRoutes);
 
 // Public routes (portfolio showcase & contact inquiries)
 app.use('/api/public', publicRoutes);

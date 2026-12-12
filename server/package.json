@@ -8,7 +8,8 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "check-db": "node src/scripts/checkDb.js",
-    "seed:portfolio": "node src/scripts/seedPortfolio.js"
+    "seed:portfolio": "node src/scripts/seedPortfolio.js",
+    "seed:admins": "node src/scripts/seedAdmins.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
