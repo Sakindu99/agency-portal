@@ -255,10 +255,10 @@ export default function ClientProjectDetailPage() {
                       key={m._id || idx}
                       className={`flex items-start justify-between gap-4 rounded-xl border p-4 ${
                         isDone
-                          ? 'border-emerald-500/25 bg-emerald-500/5'
+                          ? 'border-emerald-500/30 bg-emerald-500/10'
                           : isActive
-                            ? 'border-brand-500/35 bg-brand-500/5'
-                            : 'border-slate-200/80 bg-slate-50/50 dark:border-white/10 dark:bg-surface-darkElevated/40'
+                            ? 'border-amber-500/35 bg-amber-500/10'
+                            : 'border-sky-500/30 bg-sky-500/10'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -266,9 +266,9 @@ export default function ClientProjectDetailPage() {
                           {isDone ? (
                             <CheckCircle2 className="h-5 w-5 text-emerald-500" />
                           ) : isActive ? (
-                            <Clock className="h-5 w-5 text-brand-500" />
+                            <Clock className="h-5 w-5 text-amber-500" />
                           ) : (
-                            <Circle className="h-5 w-5 text-slate-300 dark:text-slate-600" />
+                            <Circle className="h-5 w-5 text-sky-500" />
                           )}
                         </div>
                         <div>
@@ -294,11 +294,11 @@ export default function ClientProjectDetailPage() {
                           isDone
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                             : isActive
-                              ? 'bg-brand-500/15 text-brand-600 dark:text-brand-400'
-                              : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-400'
+                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                              : 'bg-sky-500/15 text-sky-700 dark:text-sky-400'
                         }`}
                       >
-                        {isDone ? 'Completed' : isActive ? 'In Progress' : 'Upcoming'}
+                        {isDone ? 'Done' : isActive ? 'In Progress' : 'Pending'}
                       </span>
                     </li>
                   );

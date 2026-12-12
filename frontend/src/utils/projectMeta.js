@@ -45,3 +45,18 @@ export function formatDate(dateVal) {
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+export function parseBudgetEstimate(rawBudget) {
+  if (!rawBudget) return '';
+  const nums = String(rawBudget)
+    .replace(/,/g, '')
+    .match(/\d+/g)
+    ?.map(Number)
+    .filter((n) => !Number.isNaN(n));
+  if (!nums || nums.length === 0) return '';
+  if (nums.length >= 2) {
+    return Math.round(((nums[0] + nums[1]) / 2) / 100) * 100;
+  }
+  return nums[0];
+}
+

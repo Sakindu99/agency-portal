@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Briefcase, Edit3, Eye, EyeOff, Plus, Star, Trash2, X } from 'lucide-react';
 import api from '../../services/api';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 
 const CATEGORIES = ['Web App', 'E-Commerce', 'SaaS Dashboard', 'Brand Website', 'Other'];
 
@@ -23,6 +24,8 @@ export default function AdminPortfolioPage() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_ITEM);
   const [saving, setSaving] = useState(false);
+  const [deletingItem, setDeletingItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadPortfolio = useCallback(async () => {
     setLoading(true);
@@ -103,13 +106,17 @@ export default function AdminPortfolioPage() {
     }
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Delete "${item.title}" from your public portfolio?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    setDeleting(true);
     try {
-      await api.delete(`/admin/portfolio/${item._id}`);
-      setItems((prev) => prev.filter((i) => i._id !== item._id));
+      await api.delete(`/admin/portfolio/${deletingItem._id}`);
+      setItems((prev) => prev.filter((i) => i._id !== deletingItem._id));
+      setDeletingItem(null);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete item.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -190,7 +197,7 @@ export default function AdminPortfolioPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(item)}
+                    onClick={() => setDeletingItem(item)}
                     className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
                     title="Delete"
                   >
@@ -368,6 +375,21 @@ export default function AdminPortfolioPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deletingItem)}
+        title="Delete Portfolio Build"
+        message={
+          deletingItem
+            ? `Remove "${deletingItem.title}" from your public portfolio showcase?`
+            : ''
+        }
+        confirmLabel="Delete Build"
+        variant="danger"
+        loading={deleting}
+        onCancel={() => setDeletingItem(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

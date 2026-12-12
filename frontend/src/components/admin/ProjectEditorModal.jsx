@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
+  Circle,
   Clock,
   CreditCard,
   ExternalLink,
@@ -13,7 +14,26 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { TEAM_MEMBERS } from '../../config/brand';
+import AmountSliderInput from '../common/AmountSliderInput';
 import { PAYMENT_STATUSES, PROJECT_STAGES, formatDate, formatMoney } from '../../utils/projectMeta';
+
+const MILESTONE_STYLES = {
+  done: {
+    row: 'border-emerald-500/30 bg-emerald-500/10',
+    select:
+      'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  },
+  in_progress: {
+    row: 'border-amber-500/35 bg-amber-500/10',
+    select:
+      'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  },
+  pending: {
+    row: 'border-sky-500/30 bg-sky-500/10',
+    select:
+      'border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  },
+};
 
 const DEFAULT_MILESTONES = [
   { title: 'Discovery & Requirements', status: 'in_progress' },
@@ -33,8 +53,8 @@ const EMPTY_FORM = {
   assignedMembers: [],
   milestones: DEFAULT_MILESTONES,
   payment: {
-    totalAmount: 0,
-    amountPaid: 0,
+    totalAmount: '',
+    amountPaid: '',
     currency: 'USD',
     status: 'unpaid',
     paymentLink: '',
@@ -73,8 +93,8 @@ export default function ProjectEditorModal({ project, teamAdmins = [], onClose, 
         assignedMembers: Array.isArray(project.assignedMembers) ? project.assignedMembers : [],
         milestones: Array.isArray(project.milestones) ? project.milestones : [],
         payment: {
-          totalAmount: Number(project.payment?.totalAmount) || 0,
-          amountPaid: Number(project.payment?.amountPaid) || 0,
+          totalAmount: project.payment?.totalAmount ? Number(project.payment.totalAmount) : '',
+          amountPaid: project.payment?.amountPaid ? Number(project.payment.amountPaid) : '',
           currency: project.payment?.currency || 'USD',
           status: project.payment?.status || 'unpaid',
           paymentLink: project.payment?.paymentLink || '',
@@ -156,6 +176,11 @@ export default function ProjectEditorModal({ project, teamAdmins = [], onClose, 
         ...form,
         dueDate: form.dueDate || null,
         progressPercent: Number(form.progressPercent) || 0,
+        payment: {
+          ...form.payment,
+          totalAmount: form.payment.totalAmount === '' ? 0 : Number(form.payment.totalAmount) || 0,
+          amountPaid: form.payment.amountPaid === '' ? 0 : Number(form.payment.amountPaid) || 0,
+        },
       };
 
       if (isEditing) {
@@ -443,41 +468,52 @@ export default function ProjectEditorModal({ project, teamAdmins = [], onClose, 
                       No milestones added yet.
                     </p>
                   ) : (
-                    form.milestones.map((m, idx) => (
-                      <div
-                        key={m._id || idx}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3 dark:border-white/10 dark:bg-surface-darkElevated/60"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          {m.status === 'done' ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                          ) : (
-                            <Clock className="h-4 w-4 text-slate-400" />
-                          )}
-                          <span className="text-sm font-medium text-slate-900 dark:text-white">
-                            {m.title}
-                          </span>
+                    form.milestones.map((m, idx) => {
+                      const style = MILESTONE_STYLES[m.status] || MILESTONE_STYLES.pending;
+                      return (
+                        <div
+                          key={m._id || idx}
+                          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-colors ${style.row}`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            {m.status === 'done' ? (
+                              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                            ) : m.status === 'in_progress' ? (
+                              <Clock className="h-4 w-4 shrink-0 text-amber-500" />
+                            ) : (
+                              <Circle className="h-4 w-4 shrink-0 text-sky-500" />
+                            )}
+                            <span className="text-sm font-medium text-slate-900 dark:text-white">
+                              {m.title}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={m.status}
+                              onChange={(e) => updateMilestoneStatus(idx, e.target.value)}
+                              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none ${style.select}`}
+                            >
+                              <option value="pending" className="bg-white text-slate-900 dark:bg-surface-darkCard dark:text-slate-100">
+                                Pending
+                              </option>
+                              <option value="in_progress" className="bg-white text-slate-900 dark:bg-surface-darkCard dark:text-slate-100">
+                                In Progress
+                              </option>
+                              <option value="done" className="bg-white text-slate-900 dark:bg-surface-darkCard dark:text-slate-100">
+                                Done
+                              </option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => removeMilestone(idx)}
+                              className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <select
-                            value={m.status}
-                            onChange={(e) => updateMilestoneStatus(idx, e.target.value)}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:border-white/10 dark:bg-surface-darkCard dark:text-slate-200"
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="in_progress">In Progress</option>
-                            <option value="done">Done</option>
-                          </select>
-                          <button
-                            type="button"
-                            onClick={() => removeMilestone(idx)}
-                            className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -497,43 +533,41 @@ export default function ProjectEditorModal({ project, teamAdmins = [], onClose, 
                   </p>
                 </div>
 
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <AmountSliderInput
+                    label="Total Amount"
+                    value={form.payment.totalAmount}
+                    onChange={(val) =>
+                      setForm({
+                        ...form,
+                        payment: { ...form.payment, totalAmount: val },
+                      })
+                    }
+                    currency={form.payment.currency}
+                    min={0}
+                    max={10000}
+                    step={100}
+                    placeholder="Type amount or slide"
+                  />
+
+                  <AmountSliderInput
+                    label="Amount Paid"
+                    value={form.payment.amountPaid}
+                    onChange={(val) =>
+                      setForm({
+                        ...form,
+                        payment: { ...form.payment, amountPaid: val },
+                      })
+                    }
+                    currency={form.payment.currency}
+                    min={0}
+                    max={Math.max(10000, Number(form.payment.totalAmount) || 10000)}
+                    step={100}
+                    placeholder="Type paid amount or slide"
+                  />
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Total Amount
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={form.payment.totalAmount}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          payment: { ...form.payment, totalAmount: Number(e.target.value) },
-                        })
-                      }
-                      className="input-field"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Amount Paid
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      value={form.payment.amountPaid}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          payment: { ...form.payment, amountPaid: Number(e.target.value) },
-                        })
-                      }
-                      className="input-field"
-                    />
-                  </div>
-
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Currency
@@ -551,9 +585,7 @@ export default function ProjectEditorModal({ project, teamAdmins = [], onClose, 
                       className="input-field"
                     />
                   </div>
-                </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300">
                       Payment Status

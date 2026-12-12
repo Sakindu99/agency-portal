@@ -16,6 +16,24 @@ function isValidObjectId(id) {
   return mongoose.Types.ObjectId.isValid(id);
 }
 
+/**
+ * Extracts a sensible starting dollar estimate from budget strings like:
+ * "Under $500" -> 500, "$500 – $1,500" -> 1000, "$1,500 – $5,000" -> 3000, "$5,000+" -> 5000, "$800" -> 800
+ */
+function parseBudgetEstimate(rawBudget) {
+  if (!rawBudget) return 0;
+  const nums = String(rawBudget)
+    .replace(/,/g, '')
+    .match(/\d+/g)
+    ?.map(Number)
+    .filter((n) => !Number.isNaN(n));
+  if (!nums || nums.length === 0) return 0;
+  if (nums.length >= 2) {
+    return Math.round(((nums[0] + nums[1]) / 2) / 100) * 100;
+  }
+  return nums[0];
+}
+
 async function resolveClientIdByEmail(email) {
   if (!email) return null;
   const clientUser = await User.findOne({
@@ -595,7 +613,7 @@ router.patch('/inquiries/:id', async (req, res, next) => {
   }
 });
 
-// POST /api/admin/inquiries/:id/convert — 1-click convert inquiry to active client project
+// POST /api/admin/inquiries/:id/convert — Convert inquiry to active client project with budget
 router.post('/inquiries/:id/convert', async (req, res, next) => {
   try {
     if (!isValidObjectId(req.params.id)) {
@@ -606,10 +624,16 @@ router.post('/inquiries/:id/convert', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Inquiry not found.' });
     }
 
+    const { title, totalAmount, currency } = req.body || {};
+    const parsedAmount =
+      totalAmount !== undefined && totalAmount !== '' && totalAmount !== null
+        ? Math.max(0, Number(totalAmount) || 0)
+        : parseBudgetEstimate(inquiry.budgetRange);
+
     const linkedClientId = await resolveClientIdByEmail(inquiry.email);
 
     const project = await Project.create({
-      title: `${inquiry.projectType} — ${inquiry.name}`,
+      title: title && String(title).trim() ? String(title).trim() : `${inquiry.projectType} — ${inquiry.name}`,
       description: inquiry.message,
       clientName: inquiry.name,
       clientEmail: inquiry.email,
@@ -623,9 +647,9 @@ router.post('/inquiries/:id/convert', async (req, res, next) => {
         { title: 'QA & Handover', status: 'pending' },
       ],
       payment: {
-        totalAmount: 0,
+        totalAmount: parsedAmount,
         amountPaid: 0,
-        currency: 'USD',
+        currency: currency ? String(currency).trim().toUpperCase() : 'USD',
         status: 'unpaid',
         paymentLink: '',
         note: `Estimated budget from inquiry: ${inquiry.budgetRange || 'To be discussed'}`,

@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { TEAM_MEMBERS } from '../../config/brand';
-import { PRIORITY_META, formatDate } from '../../utils/projectMeta';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AmountSliderInput from '../../components/common/AmountSliderInput';
+import { PRIORITY_META, formatDate, parseBudgetEstimate } from '../../utils/projectMeta';
 
 const EMPTY_WORK = {
   title: '',
@@ -22,7 +24,7 @@ const EMPTY_WORK = {
   priority: 'medium',
   statusLabel: 'Open Slot',
   timeline: '',
-  estimatedBudget: '',
+  estimatedBudgetAmount: '',
   tagsText: '',
   assignedMembers: [],
 };
@@ -42,8 +44,12 @@ export default function AdminWorksPage() {
 
   // Convert-to-project modal state
   const [convertingItem, setConvertingItem] = useState(null);
-  const [convertForm, setConvertForm] = useState({ clientName: '', clientEmail: '', totalAmount: 0 });
+  const [convertForm, setConvertForm] = useState({ clientName: '', clientEmail: '', totalAmount: '' });
   const [converting, setConverting] = useState(false);
+
+  // Delete confirm modal state
+  const [deletingItem, setDeletingItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadWorks = useCallback(async () => {
     setLoading(true);
@@ -78,7 +84,7 @@ export default function AdminWorksPage() {
       priority: item.priority || 'medium',
       statusLabel: item.statusLabel || 'Open',
       timeline: item.timeline || '',
-      estimatedBudget: item.estimatedBudget || '',
+      estimatedBudgetAmount: parseBudgetEstimate(item.estimatedBudget),
       tagsText: (item.tags || []).join(', '),
       assignedMembers: item.assignedMembers || [],
     });
@@ -107,7 +113,10 @@ export default function AdminWorksPage() {
         priority: form.priority,
         statusLabel: form.statusLabel,
         timeline: form.timeline,
-        estimatedBudget: form.estimatedBudget,
+        estimatedBudget:
+          form.estimatedBudgetAmount !== '' && Number(form.estimatedBudgetAmount) > 0
+            ? `$${Number(form.estimatedBudgetAmount).toLocaleString()}`
+            : '',
         tags: form.tagsText
           .split(',')
           .map((t) => t.trim())
@@ -142,13 +151,17 @@ export default function AdminWorksPage() {
     }
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Delete "${item.title}" from the private works board?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    setDeleting(true);
     try {
-      await api.delete(`/admin/works/${item._id}`);
-      setItems((prev) => prev.filter((i) => i._id !== item._id));
+      await api.delete(`/admin/works/${deletingItem._id}`);
+      setItems((prev) => prev.filter((i) => i._id !== deletingItem._id));
+      setDeletingItem(null);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete item.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -158,9 +171,13 @@ export default function AdminWorksPage() {
     setConverting(true);
     setError('');
     try {
-      await api.post(`/admin/works/${convertingItem._id}/convert`, convertForm);
+      await api.post(`/admin/works/${convertingItem._id}/convert`, {
+        clientName: convertForm.clientName,
+        clientEmail: convertForm.clientEmail,
+        totalAmount: convertForm.totalAmount === '' ? 0 : Number(convertForm.totalAmount),
+      });
       setConvertingItem(null);
-      setConvertForm({ clientName: '', clientEmail: '', totalAmount: 0 });
+      setConvertForm({ clientName: '', clientEmail: '', totalAmount: '' });
       setNotice(`Converted "${convertingItem.title}" into an active client project!`);
       loadWorks();
     } catch (err) {
@@ -302,7 +319,7 @@ export default function AdminWorksPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(item)}
+                      onClick={() => setDeletingItem(item)}
                       className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
                       title="Delete"
                     >
@@ -374,7 +391,7 @@ export default function AdminWorksPage() {
                       setConvertForm({
                         clientName: item.clientHint || '',
                         clientEmail: '',
-                        totalAmount: 0,
+                        totalAmount: parseBudgetEstimate(item.estimatedBudget),
                       });
                     }}
                     className="btn-primary px-3.5 py-1.5 text-xs"
@@ -479,32 +496,29 @@ export default function AdminWorksPage() {
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Timeline
-                  </label>
-                  <input
-                    type="text"
-                    value={form.timeline}
-                    onChange={(e) => setForm({ ...form, timeline: e.target.value })}
-                    placeholder="e.g. Next 2 weeks"
-                    className="input-field"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Estimated Budget
-                  </label>
-                  <input
-                    type="text"
-                    value={form.estimatedBudget}
-                    onChange={(e) => setForm({ ...form, estimatedBudget: e.target.value })}
-                    placeholder="e.g. $1,200"
-                    className="input-field"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Timeline
+                </label>
+                <input
+                  type="text"
+                  value={form.timeline}
+                  onChange={(e) => setForm({ ...form, timeline: e.target.value })}
+                  placeholder="e.g. Next 2 weeks"
+                  className="input-field"
+                />
               </div>
+
+              <AmountSliderInput
+                label="Estimated Budget (USD)"
+                value={form.estimatedBudgetAmount}
+                onChange={(val) => setForm({ ...form, estimatedBudgetAmount: val })}
+                currency="USD"
+                min={0}
+                max={10000}
+                step={100}
+                placeholder="Type budget or drag $100 slider"
+              />
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -618,20 +632,16 @@ export default function AdminWorksPage() {
                   className="input-field"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Initial Project Total (USD, optional)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={convertForm.totalAmount}
-                  onChange={(e) =>
-                    setConvertForm({ ...convertForm, totalAmount: Number(e.target.value) })
-                  }
-                  className="input-field"
-                />
-              </div>
+              <AmountSliderInput
+                label="Initial Project Total (USD)"
+                value={convertForm.totalAmount}
+                onChange={(val) => setConvertForm({ ...convertForm, totalAmount: val })}
+                currency="USD"
+                min={0}
+                max={10000}
+                step={100}
+                placeholder="Type budget or drag $100 slider"
+              />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -648,6 +658,21 @@ export default function AdminWorksPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deletingItem)}
+        title="Delete Work Item"
+        message={
+          deletingItem
+            ? `Remove "${deletingItem.title}" from your private Available & Upcoming Works board?`
+            : ''
+        }
+        confirmLabel="Delete Item"
+        variant="danger"
+        loading={deleting}
+        onCancel={() => setDeletingItem(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import ProjectEditorModal from '../../components/admin/ProjectEditorModal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import {
   PAYMENT_STATUSES,
   PROJECT_STAGES,
@@ -31,6 +32,8 @@ export default function AdminProjectsPage() {
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
+  const [deletingProject, setDeletingProject] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -59,13 +62,17 @@ export default function AdminProjectsPage() {
     loadProjects();
   }, [loadProjects]);
 
-  const handleDelete = async (project) => {
-    if (!window.confirm(`Delete "${project.title}" for ${project.clientName}?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!deletingProject) return;
+    setDeleting(true);
     try {
-      await api.delete(`/admin/projects/${project._id}`);
-      setProjects((prev) => prev.filter((p) => p._id !== project._id));
+      await api.delete(`/admin/projects/${deletingProject._id}`);
+      setProjects((prev) => prev.filter((p) => p._id !== deletingProject._id));
+      setDeletingProject(null);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete project.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -233,7 +240,7 @@ export default function AdminProjectsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(project)}
+                      onClick={() => setDeletingProject(project)}
                       className="inline-flex items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/10 p-2 text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-400"
                       title="Delete Project"
                     >
@@ -307,6 +314,21 @@ export default function AdminProjectsPage() {
           }}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(deletingProject)}
+        title="Delete Client Project"
+        message={
+          deletingProject
+            ? `Permanently delete "${deletingProject.title}" for ${deletingProject.clientName}? This removes all milestones, updates, and payment records for this project.`
+            : ''
+        }
+        confirmLabel="Delete Project"
+        variant="danger"
+        loading={deleting}
+        onCancel={() => setDeletingProject(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }
