@@ -7,6 +7,7 @@ import { getDbStatus } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import publicRoutes from './routes/publicRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 
@@ -76,6 +77,9 @@ app.use('/api/auth', authLimiter, authRoutes);
 
 // Public routes (portfolio showcase & contact inquiries)
 app.use('/api/public', publicRoutes);
+
+// Team Admin routes (strictly restricted to the 3 team admin accounts)
+app.use('/api/admin', adminRoutes);
 
 // 404 & global error handlers
 app.use(notFoundHandler);

@@ -3,12 +3,18 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import AdminLayout from './components/admin/AdminLayout';
 import HomePage from './pages/public/HomePage';
 import AboutPage from './pages/public/AboutPage';
 import PortfolioPage from './pages/public/PortfolioPage';
 import ContactPage from './pages/public/ContactPage';
 import LoginPage from './pages/auth/LoginPage';
 import SignupPage from './pages/auth/SignupPage';
+import AdminOverviewPage from './pages/admin/AdminOverviewPage';
+import AdminProjectsPage from './pages/admin/AdminProjectsPage';
+import AdminWorksPage from './pages/admin/AdminWorksPage';
+import AdminInquiriesPage from './pages/admin/AdminInquiriesPage';
+import AdminPortfolioPage from './pages/admin/AdminPortfolioPage';
 import PlaceholderRoute from './pages/PlaceholderRoute';
 
 export default function App() {
@@ -24,6 +30,8 @@ export default function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+
+              {/* Client Portal (Stage 5) */}
               <Route
                 path="/portal/*"
                 element={
@@ -36,18 +44,22 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
+
+              {/* Team Admin Dashboard (3 Members Only) */}
               <Route
-                path="/admin/*"
+                path="/admin"
                 element={
                   <ProtectedRoute allowedRoles={['admin']}>
-                    <PlaceholderRoute
-                      title="Team Admin Dashboard & Private Works Board"
-                      stage="Stage 4"
-                      description="You are signed in as a Team Admin! Stage 4 will display all client projects, inquiries, portfolio controls, and your private Available & Upcoming Works board here."
-                    />
+                    <AdminLayout />
                   </ProtectedRoute>
                 }
-              />
+              >
+                <Route index element={<AdminOverviewPage />} />
+                <Route path="projects" element={<AdminProjectsPage />} />
+                <Route path="works" element={<AdminWorksPage />} />
+                <Route path="inquiries" element={<AdminInquiriesPage />} />
+                <Route path="portfolio" element={<AdminPortfolioPage />} />
+              </Route>
             </Route>
           </Routes>
         </BrowserRouter>
