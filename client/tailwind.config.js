@@ -1,0 +1,34 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        surface: {
+          light: '#ffffff',
+          lightMuted: '#f8fafc',
+          dark: '#09090b',
+          darkCard: '#111116',
+          darkElevated: '#181820',
+        },
+        brand: {
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          400: '#818cf8',
+          500: '#6366f1',
+          600: '#4f46e5',
+          700: '#4338ca',
+        },
+      },
+      boxShadow: {
+        glow: '0 0 40px -12px rgba(99, 102, 241, 0.35)',
+      },
+    },
+  },
+  plugins: [],
+};

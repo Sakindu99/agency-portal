@@ -1,0 +1,96 @@
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { ArrowUpRight, Layers, Lock, Menu, X } from 'lucide-react';
+import { BRAND, NAV_LINKS } from '../../config/brand';
+import ThemeToggle from '../common/ThemeToggle';
+
+export default function Navbar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinkClass = ({ isActive }) =>
+    `text-sm font-medium transition-colors ${
+      isActive
+        ? 'text-brand-600 dark:text-brand-400'
+        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+    }`;
+
+  return (
+    <header className="glass-nav sticky top-0 z-40">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand */}
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-cyan-500 text-white shadow-glow">
+            <Layers className="h-5 w-5" />
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            {BRAND.name}
+          </span>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden items-center gap-7 md:flex">
+          {NAV_LINKS.map((item) => (
+            <NavLink key={item.to} to={item.to} className={navLinkClass} end={item.to === '/'}>
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
+          <Link to="/login" className="btn-secondary">
+            <Lock className="h-4 w-4" />
+            Client Login
+          </Link>
+          <Link to="/contact" className="btn-primary">
+            Start a Project
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 dark:border-white/10 dark:bg-surface-darkElevated dark:text-slate-200"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileOpen && (
+        <div className="border-t border-slate-200 bg-white px-4 py-4 dark:border-white/10 dark:bg-surface-dark md:hidden">
+          <nav className="flex flex-col gap-3">
+            {NAV_LINKS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-4 dark:border-white/10">
+            <Link to="/login" onClick={() => setMobileOpen(false)} className="btn-secondary w-full">
+              <Lock className="h-4 w-4" />
+              Client Login
+            </Link>
+            <Link to="/contact" onClick={() => setMobileOpen(false)} className="btn-primary w-full">
+              Start a Project
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
