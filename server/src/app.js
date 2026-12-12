@@ -8,6 +8,7 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import publicRoutes from './routes/publicRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import portalRoutes from './routes/portalRoutes.js';
 
 const app = express();
 
@@ -80,6 +81,9 @@ app.use('/api/public', publicRoutes);
 
 // Team Admin routes (strictly restricted to the 3 team admin accounts)
 app.use('/api/admin', adminRoutes);
+
+// Client Portal routes (strictly isolated per logged-in client)
+app.use('/api/portal', portalRoutes);
 
 // 404 & global error handlers
 app.use(notFoundHandler);
