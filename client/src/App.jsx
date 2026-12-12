@@ -1,7 +1,10 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import MainLayout from './components/layout/MainLayout';
-import HomeShell from './pages/HomeShell';
+import HomePage from './pages/public/HomePage';
+import AboutPage from './pages/public/AboutPage';
+import PortfolioPage from './pages/public/PortfolioPage';
+import ContactPage from './pages/public/ContactPage';
 import PlaceholderRoute from './pages/PlaceholderRoute';
 
 export default function App() {
@@ -10,37 +13,10 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<MainLayout />}>
-            <Route path="/" element={<HomeShell />} />
-            <Route
-              path="/about"
-              element={
-                <PlaceholderRoute
-                  title="About Our 3-Member Studio"
-                  stage="Stage 2"
-                  description="Studio story, tech stack, and profile cards for all 3 team members."
-                />
-              }
-            />
-            <Route
-              path="/portfolio"
-              element={
-                <PlaceholderRoute
-                  title="Completed Portfolio"
-                  stage="Stage 2"
-                  description="Showcase of completed builds powered by MongoDB."
-                />
-              }
-            />
-            <Route
-              path="/contact"
-              element={
-                <PlaceholderRoute
-                  title="Start a Project / Contact"
-                  stage="Stage 2"
-                  description="Project inquiry form that saves requests directly into your Team Admin Inbox."
-                />
-              }
-            />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/portfolio" element={<PortfolioPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route
               path="/login"
               element={

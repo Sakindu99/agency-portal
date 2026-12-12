@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import { getDbStatus } from './config/db.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import publicRoutes from './routes/publicRoutes.js';
 
 const app = express();
 
@@ -56,6 +57,9 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Public routes (portfolio showcase & contact inquiries)
+app.use('/api/public', publicRoutes);
 
 // 404 & global error handlers
 app.use(notFoundHandler);
