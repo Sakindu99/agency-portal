@@ -4,7 +4,7 @@ import User from '../models/User.js';
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error('JWT_SECRET is not configured in server/.env');
+    throw new Error('JWT_SECRET is not configured in backend/.env');
   }
   return secret;
 }

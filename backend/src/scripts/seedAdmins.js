@@ -6,7 +6,7 @@ import User from '../models/User.js';
 
 /**
  * Seeds the 3 team member admin accounts safely (idempotent).
- * Customize emails/names here or via SEED_ADMIN_PASSWORD in server/.env anytime.
+ * Customize emails/names here or via SEED_ADMIN_PASSWORD in backend/.env anytime.
  */
 const DEFAULT_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'Admin@1234';
 

@@ -42,7 +42,7 @@ flowchart TD
 
 ```text
 agency-portal/
-├── client/                  # React + Vite + Tailwind CSS frontend
+├── frontend/                # React + Vite + Tailwind CSS frontend
 │   ├── src/
 │   │   ├── config/          # Centralized brand.js (studio name, 3 members, colors)
 │   │   ├── context/         # AuthContext (JWT) & ThemeContext (Dark/Light toggle)
@@ -53,7 +53,7 @@ agency-portal/
 │   │   │   ├── portal/      # ClientDashboard, ClientProjectDetail
 │   │   │   └── admin/       # AdminOverview, ProjectsManager, PrivateWorksBoard, InquiriesInbox
 │   │   └── services/        # Axios API client with JWT interceptor
-└── server/                  # Node.js + Express.js + Mongoose backend
+└── backend/                 # Node.js + Express.js + Mongoose backend
     ├── src/
     │   ├── config/          # MongoDB connection & env validation
     │   ├── models/          # User, Project, WorkBoardItem, PortfolioItem, Inquiry
@@ -170,7 +170,7 @@ erDiagram
 > [!IMPORTANT]
 > **How Security & Isolation Are Enforced in MERN:**
 > - Passwords hashed with `bcryptjs` (cost factor 12); sessions signed with `JWT` (`JWT_SECRET`).
-> - Public `/api/auth/register` hardcodes `role: "client"` — admin accounts for your 3 team members are provisioned strictly via the backend seed script (`server/src/scripts/seedAdmins.js`) or database.
+> - Public `/api/auth/register` hardcodes `role: "client"` — admin accounts for your 3 team members are provisioned strictly via the backend seed script (`backend/src/scripts/seedAdmins.js`) or database.
 > - `/api/portal/*` routes always filter MongoDB queries by the authenticated client's `_id` / `email` from the verified JWT — never trusting a client-supplied user ID.
 > - `/api/admin/*` routes (including `/api/admin/works`) reject any non-admin JWT with `403 Forbidden`.
 
@@ -179,7 +179,7 @@ erDiagram
 ## 5. Phased Implementation Roadmap
 
 ### Phase 1 — Monorepo Scaffold, Backend Core & Theme System
-- Initialize `server/` (Express + Mongoose + security middleware) and `client/` (Vite + React + Tailwind CSS).
+- Initialize `backend/` (Express + Mongoose + security middleware) and `frontend/` (Vite + React + Tailwind CSS).
 - Implement **Sleek Dark Modern / Clean Light** theme toggle, shared layout (Navbar + Footer), and centralized placeholder brand/team config.
 - Push initial scaffold to GitHub (`Sakindu99/agency-portal`).
 

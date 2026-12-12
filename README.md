@@ -17,14 +17,14 @@ A production-ready **MERN (MongoDB Atlas, Express.js, React, Node.js)** platform
 
 ```text
 agency-portal/
-├── client/                  # React + Vite + Tailwind CSS + Lucide Icons
+├── frontend/                # React + Vite + Tailwind CSS + Lucide Icons
 │   ├── vercel.json          # SPA rewrite config for Vercel hosting
 │   └── src/
 │       ├── config/brand.js  # Edit studio name, tagline & 3 team members in one place
 │       ├── context/         # AuthContext (JWT) & ThemeContext (Dark/Light)
 │       ├── components/      # Navbar, Footer, ThemeToggle, ProtectedRoute, AdminLayout, ProjectEditorModal
 │       └── pages/           # public/, auth/, portal/, admin/
-├── server/                  # Node.js + Express.js + Mongoose (MongoDB Atlas)
+├── backend/                 # Node.js + Express.js + Mongoose (MongoDB Atlas)
 │   └── src/
 │       ├── config/db.js     # MongoDB Atlas connection
 │       ├── middleware/      # requireAuth, requireAdmin, requireClient, client isolation scope
@@ -44,7 +44,7 @@ npm run install:all
 ```
 
 ### 2. Configure Environment Variables
-Copy `server/.env.example` to `server/.env` and set your MongoDB Atlas URI and JWT secret:
+Copy `backend/.env.example` to `backend/.env` and set your MongoDB Atlas URI and JWT secret:
 ```env
 PORT=5000
 NODE_ENV=development
@@ -56,11 +56,11 @@ JWT_EXPIRES_IN=7d
 
 ### 3. Verify Database & Seed Initial Data
 ```bash
-npm --prefix server run check-db
-npm --prefix server run seed:admins
-npm --prefix server run seed:portfolio
+npm run check-db
+npm run seed:admins
+npm run seed:portfolio
 ```
-Default seeded team admin logins (change anytime in MongoDB or `server/src/scripts/seedAdmins.js`):
+Default seeded team admin logins (change anytime in MongoDB or `backend/src/scripts/seedAdmins.js`):
 - `admin1@studio.local`
 - `admin2@studio.local`
 - `admin3@studio.local`
@@ -69,10 +69,10 @@ Default seeded team admin logins (change anytime in MongoDB or `server/src/scrip
 ### 4. Start Backend & Frontend (Two Terminals)
 ```bash
 # Terminal 1 — Express API (http://localhost:5000)
-npm run dev:server
+npm run dev:backend
 
 # Terminal 2 — React Frontend (http://localhost:5173)
-npm run dev:client
+npm run dev:frontend
 ```
 
 ---
@@ -81,7 +81,7 @@ npm run dev:client
 
 Run the end-to-end verification suite anytime to prove strict isolation between Client A, Client B, and Team Admins:
 ```bash
-npm --prefix server run verify:security
+npm run verify:security
 ```
 It verifies:
 1. Client A sees **only** Project A (`A → B` returns `404 Not Found`).
@@ -94,7 +94,7 @@ It verifies:
 
 ## Customizing Studio Name & Team Profiles
 
-Edit [client/src/config/brand.js](client/src/config/brand.js) to update the studio name, email, services, workflow steps, and all 3 team member profiles across the entire site.
+Edit [frontend/src/config/brand.js](frontend/src/config/brand.js) to update the studio name, email, services, workflow steps, and all 3 team member profiles across the entire site.
 
 ---
 
@@ -102,9 +102,9 @@ Edit [client/src/config/brand.js](client/src/config/brand.js) to update the stud
 
 1. **MongoDB Atlas Network Access:** Add `0.0.0.0/0` (*Allow Access from Anywhere*) under **Security → Network Access** so Render's servers can connect.
 2. **Backend (Render):**
-   - Connect `https://github.com/Sakindu99/agency-portal` on [render.com](https://render.com) (using `render.yaml` or root dir `server`, start command `npm start`).
+   - Connect `https://github.com/Sakindu99/agency-portal` on [render.com](https://render.com) (using `render.yaml` or root dir `backend`, start command `npm start`).
    - Set environment variables: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your Vercel URL).
 3. **Frontend (Vercel):**
-   - Import `Sakindu99/agency-portal` on [vercel.com](https://vercel.com) with **Root Directory** set to `client`.
+   - Import `Sakindu99/agency-portal` on [vercel.com](https://vercel.com) with **Root Directory** set to `frontend`.
    - Set environment variable: `VITE_API_URL=https://<your-render-api>.onrender.com/api`.
    - Deploy! Every push to `main` auto-deploys both services.
